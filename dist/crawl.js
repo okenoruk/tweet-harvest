@@ -59,12 +59,22 @@ function crawl(_a) {
                     {
                         name: "auth_token",
                         value: ACCESS_TOKEN,
-                        domain: "x.com",
+                        domain: ".x.com",
                         path: "/",
                         expires: -1,
                         httpOnly: true,
                         secure: true,
-                        sameSite: "Strict",
+                        sameSite: "None",
+                    },
+                    {
+                        name: "auth_token",
+                        value: ACCESS_TOKEN,
+                        domain: ".twitter.com",
+                        path: "/",
+                        expires: -1,
+                        httpOnly: true,
+                        secure: true,
+                        sameSite: "None",
                     },
                 ],
                 origins: [],
@@ -88,7 +98,9 @@ function crawl(_a) {
                 let handler;
                 let urlToGo = "";
                 if (CRAWL_MODE === constants_1.CrawlMode.DETAIL) {
-                    urlToGo = TWEET_THREAD_URL;
+                    urlToGo = TWEET_THREAD_URL.replace("https://twitter.com", "https://x.com").replace("http://twitter.com", "https://x.com");
+                    const focalTweetIdMatch = TWEET_THREAD_URL.match(/status\/(\d+)/);
+                    const focalTweetId = focalTweetIdMatch ? focalTweetIdMatch[1] : undefined;
                     if (TWEET_THREAD_URL.indexOf('/likes') > -1) {
                         handler = new likes_handler_1.LikesHandler(page, FILE_NAME, constants_1.DEFAULT_DATA_FOLDER, TARGET_TWEET_COUNT, TIMEOUT_LIMIT, // timeoutLimit
                         DELAY_EACH_LIKES_SECONDS, 1 // delayEvery100Seconds
@@ -107,8 +119,8 @@ function crawl(_a) {
                     else {
                         // Plain tweet URL → collect all replies via TweetDetail API
                         handler = new replies_handler_1.RepliesHandler(page, FILE_NAME, constants_1.DEFAULT_DATA_FOLDER, TARGET_TWEET_COUNT, TIMEOUT_LIMIT, // timeoutLimit
-                        DELAY_EACH_LIKES_SECONDS, 1 // delayEvery100Seconds
-                        );
+                        DELAY_EACH_LIKES_SECONDS, 1, // delayEvery100Seconds
+                        focalTweetId);
                     }
                 }
                 else if (CRAWL_MODE === constants_1.CrawlMode.USER_INFO) {
