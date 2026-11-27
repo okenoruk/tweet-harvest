@@ -99,12 +99,22 @@ export async function crawl({
         {
           name: "auth_token",
           value: ACCESS_TOKEN,
-          domain: "x.com",
+          domain: ".x.com",
           path: "/",
           expires: -1,
           httpOnly: true,
           secure: true,
-          sameSite: "Strict",
+          sameSite: "None",
+        },
+        {
+          name: "auth_token",
+          value: ACCESS_TOKEN,
+          domain: ".twitter.com",
+          path: "/",
+          expires: -1,
+          httpOnly: true,
+          secure: true,
+          sameSite: "None",
         },
       ],
       origins: [],
@@ -136,7 +146,9 @@ export async function crawl({
     let urlToGo = "";
 
     if (CRAWL_MODE === CrawlMode.DETAIL) {
-      urlToGo = TWEET_THREAD_URL!;
+      urlToGo = TWEET_THREAD_URL!.replace("https://twitter.com", "https://x.com").replace("http://twitter.com", "https://x.com");
+      const focalTweetIdMatch = TWEET_THREAD_URL!.match(/status\/(\d+)/);
+      const focalTweetId = focalTweetIdMatch ? focalTweetIdMatch[1] : undefined;
       if (TWEET_THREAD_URL!.indexOf('/likes') > -1) {
         handler = new LikesHandler(
           page,
@@ -176,7 +188,8 @@ export async function crawl({
           TARGET_TWEET_COUNT,
           TIMEOUT_LIMIT, // timeoutLimit
           DELAY_EACH_LIKES_SECONDS,
-          1 // delayEvery100Seconds
+          1, // delayEvery100Seconds
+          focalTweetId
         );
       }
     } else if (CRAWL_MODE === CrawlMode.USER_INFO) {
